@@ -46,3 +46,7 @@ The protocol was called the Netizen protocol until December 2026 and its specs w
 ## Proposing a change
 
 Open an issue that describes the problem before writing spec text. A new OSP takes the next free number. A change to an existing OSP is a pull request against its file.
+
+## Licence
+
+The specs are released under [CC0 1.0](LICENSE): public domain, free to implement, copy and adapt without asking.
