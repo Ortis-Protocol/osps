@@ -12,7 +12,7 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 | [1](osps/osp-0001-identity-and-membership.md) | Identity and Membership | Sketch |
 | [2](osps/osp-0002-governance.md) | Governance | Sketch |
 | [3](osps/osp-0003-fiscal-constitution.md) | Fiscal Constitution | Sketch |
-| [4](osps/osp-0004-node-api.md) | Node API | Sketch |
+| [4](osps/osp-0004-node-api.md) | Node API | Implemented |
 | [5](osps/osp-0005-mini-app-contract.md) | Mini-App Contract | Sketch |
 | [6](osps/osp-0006-agent-charter.md) | Agent Charter | Sketch |
 | [7](osps/osp-0007-node-services.md) | Node Services | Sketch |
@@ -31,7 +31,7 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 - **Sketch**: the number is assigned and working code exists, but the spec text is not written.
 - **Reserved**: the number is assigned and nothing else.
 
-Six of the sixteen have full text today. A client author should start with OSP-0, then OSP-1 and OSP-4. The last two are still sketches, which is the main gap.
+Seven of the sixteen have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
 
 ## Reference implementation
 
