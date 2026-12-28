@@ -24,14 +24,16 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 | [13](osps/osp-0013-vorhaben-record.md) | Vorhaben Record | Implemented |
 | [14](osps/osp-0014-organisation-identity.md) | Organisation Identity | Implemented |
 | [15](osps/osp-0015-follow-graph.md) | Follow Graph | Implemented |
+| [16](osps/osp-0016-delegated-app-keys.md) | Delegated App Keys | Draft |
 
 ## Status values
 
 - **Implemented**: the spec text exists and the reference implementation follows it.
+- **Draft**: the spec text exists and nothing implements it yet. It can still change.
 - **Sketch**: the number is assigned and working code exists, but the spec text is not written.
 - **Reserved**: the number is assigned and nothing else.
 
-Seven of the sixteen have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
+Eight of the seventeen have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
 
 ## Reference implementation
 
