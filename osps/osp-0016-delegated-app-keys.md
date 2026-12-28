@@ -4,7 +4,7 @@
 | **Title** | Delegated App Keys |
 | **Status** | Draft |
 | **Created** | 2026-12-28 |
-| **Reference implementation** | None yet. |
+| **Reference implementation** | In [protocol](https://github.com/Ortis-Protocol/protocol): `packages/nostr` (`appkeys.ts`: grants, delegated events, the checks), `packages/relay-sync` (the relay's app key list, deletions), the relay policy in `packages/cli`, `packages/indexer`. No client implements section 7 yet, and no node runs this code yet. |
 
 # OSP-16: Delegated App Keys
 
@@ -92,7 +92,7 @@ A delegated event is an event signed by an app key that carries the tag
 ["onbehalf", "<member key, 64 lowercase hex characters>"]
 ```
 
-exactly once. Apart from that tag it is an ordinary event of its kind.
+exactly once, with exactly these two elements. Apart from that tag it is an ordinary event of its kind.
 
 Naming the member in the event matters. A grant alone would let any member claim another member's app key, and with it that member's events. The event says whom it speaks for, and the grant says the member agrees; both are needed.
 
@@ -103,7 +103,7 @@ Let `E` be an event signed by key `K` with the tag `["onbehalf", M]`. `E` is a v
 1. `E` has a valid id and signature.
 2. There is a grant `G`: an event of kind `32120` with a valid signature by `M` whose `d` tag is `K`. If several versions exist, `G` is the newest (NIP-01).
 3. `G` is itself valid under section 2.
-4. `G` has a `k` tag for the kind of `E`.
+4. `G` has a `k` tag for the kind of `E`, or `E` is a deletion request (kind 5, section 5).
 5. `from` ≤ `E.created_at` < `until`, and, if `G` has `ended`, `E.created_at` < `ended`.
 6. `M` has not deleted `G` (section 4).
 
@@ -129,11 +129,11 @@ A member can end a grant in two ways.
 
 **Remove.** The member deletes the grant with a deletion request (kind 5, NIP-09) whose `a` tag is `32120:<member key>:<app key>`. From then on no event of the app key is valid. The relay and the index MUST delete the app key's events that carry `["onbehalf", M]` and MUST refuse them if they are offered again. This is the way to react to a stolen app key.
 
-A member MUST NOT publish a new grant for an app key whose grant they removed, and a node MUST refuse such a grant. The app generates a new key.
+A removal is final. A grant that the member publishes later for the same app key has no effect, on the relay or in the index. The app generates a new key.
 
 ## 5. Deleting delegated events
 
-- An app key MAY delete events it signed itself, with a deletion request it signs, as long as it has a grant that has not ended. A grant does not need to list kind `5` for this.
+- An app key MAY delete events it signed itself. The deletion request is a delegated event of kind `5`: it carries the `onbehalf` tag and its `created_at` lies inside the grant's window. A grant does not need to list kind `5` for this.
 - A member MAY delete any valid delegated event of theirs with a deletion request signed by the member's key. The relay and the index MUST honour it, although NIP-09 by itself covers only events of the signing key.
 - A member's request to vanish (kind 62) covers the member's delegated events and grants.
 
@@ -141,7 +141,7 @@ A member MUST NOT publish a new grant for an app key whose grant they removed, a
 
 ### 6.1 The relay
 
-The relay accepts kind `32120` from members, subject to its usual size and rate limits. It refuses a grant that is invalid under section 2.
+The relay accepts kind `32120` from members, subject to its usual size and rate limits. A grant that is invalid under section 2 has no effect: the node does not act on it, and readers ignore it.
 
 The relay accepts an event signed by a key that is not on the member list only if all of the following hold at the time the event arrives:
 
@@ -156,6 +156,8 @@ The relay accepts an event signed by a key that is not on the member list only i
 Rule 4 is what makes "stop" safe. Without it, someone holding a stopped app key could sign an event dated before `ended` and have it accepted. With it, an honest relay holds only delegated events that arrived while their grant was active.
 
 A refusal uses the prefixes of OSP-4, section 5.1.
+
+The node works out which grants are in force at intervals, as it does for the member list. A new grant, a stop or a removal can therefore take a few minutes to reach the relay. During that time the index still applies section 3.1 exactly, so an event the relay accepted after a stop is never served.
 
 A node MAY limit how long a grant may run and how many grants a member may have.
 
@@ -200,7 +202,7 @@ A client MAY create a grant in other ways, for example for an app key the member
 
 ## Open points
 
-1. **Nothing implements this.** The relay policy, the index, the member list sync and the reference client all need changes, and the kind number `32120` and the tag name `onbehalf` are proposals until something uses them.
+1. **No client implements this, and it is not deployed.** The library, the relay rules and the index exist and are tested. Missing are the approval screen and the list of grants in the reference client (section 7), and a node running the new code. Until an app has used it against a real relay, the kind number `32120` and the tag name `onbehalf` can still change.
 2. **Citizenship is not visible to an app.** An app with a grant knows the member's public key but cannot learn from the record whether the member is a citizen, because the link between a key and an account is private. It finds out only when the relay refuses a citizen-only kind.
 3. **Replaceable kinds are excluded.** Calendar entries, long-form articles and listings cannot be written by an app key. Allowing them needs a rule for who may edit an event that another key created.
 4. **Organisations.** An organisation's key is set by its Safe (OSP-14). Whether an organisation grants app keys the same way, or through its Safe, is not decided.
