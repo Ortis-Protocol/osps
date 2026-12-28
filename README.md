@@ -25,6 +25,7 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 | [14](osps/osp-0014-organisation-identity.md) | Organisation Identity | Implemented |
 | [15](osps/osp-0015-follow-graph.md) | Follow Graph | Implemented |
 | [16](osps/osp-0016-delegated-app-keys.md) | Delegated App Keys | Draft |
+| [17](osps/osp-0017-organisation-membership-and-funds.md) | Organisation Membership, Campaigns and Sponsors | Draft |
 
 ## Status values
 
