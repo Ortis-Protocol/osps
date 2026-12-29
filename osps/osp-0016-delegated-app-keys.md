@@ -2,9 +2,9 @@
 |---|---|
 | **OSP** | 16 |
 | **Title** | Delegated App Keys |
-| **Status** | Draft |
+| **Status** | Implemented |
 | **Created** | 2026-12-28 |
-| **Reference implementation** | In [protocol](https://github.com/Ortis-Protocol/protocol): `packages/nostr` (`appkeys.ts`: grants, delegated events, the checks), `packages/relay-sync` (the relay's app key list, deletions), the relay policy in `packages/cli`, `packages/indexer`. No client implements section 7 yet, and no node runs this code yet. |
+| **Reference implementation** | In [protocol](https://github.com/Ortis-Protocol/protocol): `packages/nostr` (`appkeys.ts`: grants, delegated events, the checks), `packages/relay-sync` (the relay's app key list, deletions), the relay policy in `packages/cli`, `packages/indexer`. The app side of section 7 is `connect.ts` in `packages/nostr`, the member side is the reference client. |
 
 # OSP-16: Delegated App Keys
 
@@ -202,7 +202,7 @@ A client MAY create a grant in other ways, for example for an app key the member
 
 ## Open points
 
-1. **No client implements this, and it is not deployed.** The library, the relay rules and the index exist and are tested. Missing are the approval screen and the list of grants in the reference client (section 7), and a node running the new code. Until an app has used it against a real relay, the kind number `32120` and the tag name `onbehalf` can still change.
+1. **Tested once, by one app.** On 2026-12-29 a test app got a grant, posted and was removed on the Röbel node. Delegated posts are on the relay and in the index, but the reference client does not show them in its feed yet.
 2. **Citizenship is not visible to an app.** An app with a grant knows the member's public key but cannot learn from the record whether the member is a citizen, because the link between a key and an account is private. It finds out only when the relay refuses a citizen-only kind.
 3. **Replaceable kinds are excluded.** Calendar entries, long-form articles and listings cannot be written by an app key. Allowing them needs a rule for who may edit an event that another key created.
 4. **Organisations.** An organisation's key is set by its Safe (OSP-14). Whether an organisation grants app keys the same way, or through its Safe, is not decided.

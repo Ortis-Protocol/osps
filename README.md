@@ -24,8 +24,9 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 | [13](osps/osp-0013-vorhaben-record.md) | Vorhaben Record | Implemented |
 | [14](osps/osp-0014-organisation-identity.md) | Organisation Identity | Implemented |
 | [15](osps/osp-0015-follow-graph.md) | Follow Graph | Implemented |
-| [16](osps/osp-0016-delegated-app-keys.md) | Delegated App Keys | Draft |
+| [16](osps/osp-0016-delegated-app-keys.md) | Delegated App Keys | Implemented |
 | [17](osps/osp-0017-organisation-membership-and-funds.md) | Organisation Membership, Campaigns and Sponsors | Draft |
+| [18](osps/osp-0018-posts-and-places.md) | Posts and Places | Draft |
 
 ## Status values
 
@@ -34,7 +35,7 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 - **Sketch**: the number is assigned and working code exists, but the spec text is not written.
 - **Reserved**: the number is assigned and nothing else.
 
-Eight of the seventeen have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
+Ten of the eighteen have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
 
 ## Reference implementation
 
