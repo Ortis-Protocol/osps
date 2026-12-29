@@ -2,7 +2,7 @@
 
 The Ortis Protocol is an open protocol for sovereign local communities: verified membership, private voting, a shared treasury and a public record that every member signs themselves. Anyone can build a client on it. This repository holds the specs. It contains no code.
 
-An OSP describes one part of the protocol. Each has a number that never changes.
+An OSP describes one part of the protocol. Each has a number that never changes. New to this? [What is an OSP?](https://github.com/Ortis-Protocol/protocol/blob/main/docs/what-is-an-osp.md) explains it in plain words, with one sentence on each.
 
 ## Index
 
@@ -32,11 +32,11 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 ## Status values
 
 - **Implemented**: the spec text exists and the reference implementation follows it.
-- **Draft**: the spec text exists and nothing implements it yet. It can still change.
+- **Draft**: the spec text exists and can still change. Parts of it may already be built; the spec says which.
 - **Sketch**: the number is assigned and working code exists, but the spec text is not written.
 - **Reserved**: the number is assigned and nothing else.
 
-Eleven of the nineteen have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
+Eleven of the twenty have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
 
 ## Reference implementation
 

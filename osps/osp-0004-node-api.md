@@ -321,7 +321,7 @@ Anything a community wants other clients to see has to be on the relay or on the
 
 1. **The binding endpoint has no manifest field.** Section 3.2 fixes the request and the response, but a client cannot yet find the URL in the manifest. In the reference deployment it is a function of the application database.
 2. **Clients are registered by the operator.** The identity provider has no registration for third-party clients and no consent screen; every registered client is treated as the node's own. A third-party client can read everything and can write events with a key the member gives it, but it cannot offer sign-in until the operator adds it.
-3. **No delegated keys.** A client that writes events holds the member's Nostr key itself. OSP-16 proposes a way for a member to grant one app a limited key and to withdraw it; it is a draft and not implemented.
+3. **Delegated keys are described elsewhere.** Section 5.1 covers events signed by the member's own key. A member can also give an app a limited key of its own; the extra rules for the relay and the index are in OSP-16.
 4. **The free index has no cursor** and no version in its path.
 5. **Media can be read but not uploaded** through any endpoint in this spec.
 6. **Agents cannot sign in.** The claims `netizen:actor_type` and `netizen_class` reserve the value `agent`; the provider issues only `human` and `citizen`.
