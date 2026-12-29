@@ -88,6 +88,6 @@ A client MUST NOT send a push notification to a whole community for a delegated 
 ## Open points
 
 1. **Older posts carry no place.** The reference client writes the label on posts outside the node's home place (built 2026-12-29, not yet released). Posts it published before that carry none and count as the home place under section 2, even if they were written for another town. The list of served places is a client setting until the manifest has the field.
-2. **Posts for a group only.** The relay is public. A post meant for the members of one organisation cannot be expressed here.
+2. **Posts for a group only.** The relay is public. A post meant for the members of one organisation is a sealed event for the group's key (OSP-20, section 4.4). The library can write and read one; no client does yet.
 3. **Organisations as authors.** An organisation cannot give an app a key yet (OSP-16, open point 4).
 4. **Events and listings.** They need a place too. The same label should work, but this spec covers kind 1 only.

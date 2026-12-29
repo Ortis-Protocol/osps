@@ -230,6 +230,8 @@ The relay accepts an event only if all of the following hold:
 
 Some kinds are reserved for the node's own keys, which sign the community's public datasets (OSP-12, OSP-13). A member's event of such a kind is refused.
 
+Two kinds of event are accepted from a key that is not on the member list: an event an app key signs for a member (OSP-16), and a sealed event addressed to a member (kind 1059; OSP-20, section 4.3).
+
 A refusal is an `OK` message with `false` and a reason. The reason begins with `blocked:` when the event will never be accepted as it is, and with `rate-limited:` when the client may send it again later. A client MUST decide by this prefix and MUST NOT parse the rest of the text.
 
 The node rebuilds its member list from the bindings and the chain at intervals. A new member's first write can therefore be refused for a short time after registration, and a revoked member's writes can be accepted for a short time after revocation.
@@ -311,7 +313,7 @@ A member can ask the node to leave their events out of paid responses. Those eve
 A node may run more services than this spec names, and its apps may use them. They are outside the protocol, and a client written against this spec cannot rely on them:
 
 - The node's application database (`services.backend`) and anything served from it: ranked feeds, notifications, push, drafts, private profile fields.
-- Direct messages between members.
+- Direct messages between members. A sealed event to one member or one group is part of the protocol and is defined in OSP-20.
 - The workspace services under `services.workspace`.
 - The bridge between a mini-app and the app that hosts it (OSP-5).
 

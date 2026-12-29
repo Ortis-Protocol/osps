@@ -122,7 +122,7 @@ A smart account signs through ERC-1271.
 
 A membership is keyed by the member's wallet address and the organisation's id. No app-specific user id is involved, so any client that holds the wallet can act.
 
-A later version SHOULD also accept a join request as an encrypted direct message to the organisation's key (NIP-17), so that a pure Nostr client can ask to join.
+A later version SHOULD also accept a join request as a sealed event for the organisation's key (OSP-20, section 4), so that a client without access to the node's route can ask to join.
 
 ## 7. Handing an organisation to a new owner
 
@@ -169,7 +169,7 @@ Money that arrives by card or bank transfer is not on a chain and cannot be made
 
 ## 10. Members' chat (not built)
 
-A members' chat SHOULD be an end-to-end encrypted group whose member set follows the roster of section 6, so that the node can add and remove people and cannot read the messages.
+A members' chat SHOULD be an end-to-end encrypted group whose member set follows the roster of section 6, so that the node can add and remove people and cannot read the messages. OSP-20, section 4.4 defines the simple form: one group key, handed to each member in a sealed event and replaced when someone leaves. It has no forward secrecy; a chat that needs it uses a messaging protocol such as MLS.
 
 ## Limitations
 

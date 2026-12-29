@@ -28,6 +28,7 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 | [17](osps/osp-0017-organisation-membership-and-funds.md) | Organisation Membership, Campaigns and Sponsors | Draft |
 | [18](osps/osp-0018-posts-and-places.md) | Posts and Places | Draft |
 | [19](osps/osp-0019-claimed-business-profiles.md) | Claimed Business Profiles | Draft |
+| [20](osps/osp-0020-privacy.md) | Privacy | Draft |
 
 ## Status values
 
@@ -36,7 +37,7 @@ An OSP describes one part of the protocol. Each has a number that never changes.
 - **Sketch**: the number is assigned and working code exists, but the spec text is not written.
 - **Reserved**: the number is assigned and nothing else.
 
-Eleven of the twenty have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
+Twelve of the twenty-one have full text today. A client author should start with OSP-0, then OSP-4 and OSP-1. OSP-1 is still a sketch, which is the main gap.
 
 ## Reference implementation
 
