@@ -4,7 +4,7 @@
 | **Title** | Organisation Membership, Campaigns and Sponsors |
 | **Status** | Draft |
 | **Created** | 2026-12-28 |
-| **Reference implementation** | In [protocol](https://github.com/Ortis-Protocol/protocol): `packages/publisher` (`orgtools.ts`: sections 3 to 5). In [Roebel-App](https://github.com/Ortis-Protocol/Roebel-App): `apps/web/src/app/api/org-members` (section 6), `apps/expo/lib/org-safe/ops.ts` (`handoverCall`, section 7; `planSync`, section 2). Sections 8 to 10 are specified and not built. |
+| **Reference implementation** | In [protocol](https://github.com/Ortis-Protocol/protocol): `packages/publisher` (`orgtools.ts`: sections 3 to 5). In [Roebel-App](https://github.com/Ortis-Protocol/Roebel-App): `apps/web/src/app/api/org-members` (sections 6 and 8), `apps/web/src/lib/org-member-credential.ts` (section 8), `apps/expo/lib/org-safe/ops.ts` (`handoverCall`, section 7; `planSync`, section 2). Sections 9 and 10 are specified and not built. |
 
 # OSP-17: Organisation Membership, Campaigns and Sponsors
 
@@ -27,9 +27,9 @@ These rules come first because the rest of the spec is built around them.
 - A node MUST NOT publish who is a member of an organisation. It MAY publish how many members there are.
 - A node MUST NOT publish who supported a campaign or how much one person gave. It MAY publish the total and the number of supporters.
 - A node MUST NOT publish the answers to an organisation's join questions, nor its welcome message.
-- An on-chain membership credential (section 8) is public for ever. It MUST be issued only when the member asked for it.
+- A node MUST NOT issue a membership credential (section 8) unless the member asked for it, and MUST NOT make one public: only the holder can do that. A credential the holder once made public stays visible in the chain's history for ever.
 
-Membership of a self-help group, a party or a religious community is sensitive. A record that cannot be erased must not hold it by default.
+Membership of a self-help group, a party or a religious community is sensitive. A record that cannot be erased must not name a member unless the member chose that.
 
 ## 2. Who speaks for an organisation
 
@@ -144,11 +144,19 @@ A Safe with a threshold above one cannot be handed over by one person; its owner
 
 **Open point.** Step 3 depends on the previous owner. The better order lets the successor complete it: the previous owner approves the transaction hash when naming the successor (`approveHash`), and the successor executes it when accepting. That needs the gas sponsor to accept a transaction signed by an approved hash of another owner, and a way to cancel (any Safe transaction that uses up the nonce). It is not built.
 
-## 8. Membership credential (not built)
+## 8. Membership credential
 
-When an organisation approves a member, it MAY offer a membership credential in the CredentialRegistry. The member decides. Once issued, any client can check membership from the member's wallet address alone, without the node.
+An organisation MAY give its members a credential in the CredentialRegistry. It needs a type of kind `membership` with the policy `issuer_batch` that is on chain and not retired. The steps are:
 
-The credential and its badge definition on Nostr (NIP-58, kind 30009, signed by an authorised organisation key) are specified here and not built. An award event (kind 8) MUST be published only when the holder asked for it.
+1. **The member asks.** An active member sends a signed request to the node. The default is not to have a credential. The organisation MUST NOT make the request for them. The member can take it back until the credential is issued.
+2. **The organisation issues.** An owner or admin confirms one batch for everyone who asked. The chain holds the batch's Merkle root and the number of leaves. It does not hold names or addresses.
+3. **The member accepts and chooses.** A member who keeps the credential private holds the proof and shows it when they want to: a verifier checks it against the root on Gnosis, without the node. A member who makes it public claims the leaf (`claim`). From then on any client can check it from the member's address alone, and the claim stays in the chain's history even after `renounce`.
+
+A request is used up by the first invitation sent after it. A credential that was declined, revoked or has expired is therefore not issued again unless the member asks again.
+
+Ending a membership does not end the credential. When an organisation removes a member who holds one, the node MUST tell the organisation that it still has to be revoked. Until it is revoked, a verifier sees it as valid.
+
+Not built: the badge definition on Nostr (NIP-58, kind 30009, signed by an authorised organisation key). An award event (kind 8) MUST be published only when the holder asked for it.
 
 ## 9. Open money (not built)
 
