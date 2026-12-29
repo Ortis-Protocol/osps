@@ -4,7 +4,7 @@
 | **Title** | Claimed Business Profiles |
 | **Status** | Draft |
 | **Created** | 2026-12-29 |
-| **Reference implementation** | None yet. Section 9 lists what the reference node does today and what has to change. |
+| **Reference implementation** | Ortis app (claiming and editing), `Ortis-Protocol/protocol` `packages/publisher/src/listings.ts` (profile, deletion, kind 32140). No business has claimed an entry yet. Section 9 lists what is still open. |
 
 # OSP-19: Claimed Business Profiles
 
@@ -68,7 +68,8 @@ Rules for the node:
 - A code or link MUST be random, MUST work once and MUST expire within 72 hours. The node MUST store only its hash.
 - The node MUST show the claimant only a masked form of the email address.
 - The node MUST limit how many claims one wallet can start.
-- A mail provider's or directory's domain is not the business's own website.
+- A mail provider's or directory's domain is not the business's own website. Neither is a page deep inside a larger site, such as a chain's branch page: only a front page counts.
+- For OpenStreetMap, the age of a website address is read from the object's version history.
 - The node MUST NOT publish who made the claim, how it was proven or what address was used.
 
 **Competing claims.** A listing has at most one holder. When someone claims a listing that is already claimed, the node MUST NOT move it automatically. It tells the holder, and a person decides.
@@ -170,17 +171,21 @@ When a verified profile exists, a client MUST show it instead of the listing, no
 - **Revocation.** When the community revokes an organisation (OSP-14), its keys stop being authorised, so rule 2 of section 7 fails at once. The node MUST also withdraw the confirmation.
 - **Moving to another node.** The profile and the organisation do not depend on the node. The confirmation does: a new node checks the claim itself and signs its own.
 
-## 9. What has to change in the reference implementation
+## 9. State of the reference implementation
 
-| Today | Needed |
+| Part | State |
 |---|---|
-| Listings of restaurants and businesses have the status `seeded` and are not published. | Nothing, this follows section 1. |
-| Organisations nobody has claimed are not published. Until 2026-12-29 their profiles were; the node has requested deletion of all 36. | Nothing, this follows section 1. |
-| The `netizen_org` tag of a kind 0 holds a slug or a UUID, so `verifyOrgEvent` rejects every profile. | Write the OSP-14 `orgId`. |
-| A business has its own derived key (`biz-<id>`), separate from the key of its organisation (`org-<uuid>`). | Once claimed, one profile under the organisation's key. The old profile is deleted. |
-| Opening hours are a JSON object with weekday names, in German for businesses and in English for organisations. | Convert to the string of section 5. |
-| Claiming by email exists for event organisers only. | Extend it to restaurants and businesses, with the 30-day rule of section 3. |
-| No organisation has authorised a Nostr key yet (OSP-17). | An owner has to do it before any profile can be verified. |
+| Listings stay off the relay, and so do organisations nobody has claimed | Done |
+| Claiming by email, website code or on site, with the 30-day rule | Done |
+| Choosing the public fields one by one, taking the profile back, giving the entry back or deleting it | Done |
+| One profile under the organisation's key, with `orgId`, place, listing and the opening hours string | Done for claimed entries |
+| Confirmation with kind 32140, checked against the OrgRegistry on every pass | Done |
+| Verified mark in the app after the four checks of section 7 | Done |
+| Organisations and businesses without a listing | Unchanged: the tag still holds a slug or a UUID and the opening hours are still JSON, because existing web pages read the slug from the tag. `listOrgs` now prefers the `slug` field in the content, so the tag can change later. |
+| Menus and offers of a claimed entry | Not covered |
+| Telling the business that the source now says something different | Not built |
+
+An organisation that was already public before it claimed a listing keeps its last profile until its owner decides what to publish. If it later gives the entry back, its profile is deleted and does not come back by itself.
 
 ## Limitations and open points
 
