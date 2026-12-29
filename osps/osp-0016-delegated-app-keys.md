@@ -202,7 +202,7 @@ A client MAY create a grant in other ways, for example for an app key the member
 
 ## Open points
 
-1. **Tested once, by one app.** On 2026-12-29 a test app got a grant, posted and was removed on the Röbel node. Delegated posts are on the relay and in the index, but the reference client does not show them in its feed yet.
+1. **Tested once, by one app.** On 2026-12-29 a test app got a grant, posted and was removed on the Röbel node. The reference client shows delegated posts in its feed as described in OSP-18.
 2. **Citizenship is not visible to an app.** An app with a grant knows the member's public key but cannot learn from the record whether the member is a citizen, because the link between a key and an account is private. It finds out only when the relay refuses a citizen-only kind.
 3. **Replaceable kinds are excluded.** Calendar entries, long-form articles and listings cannot be written by an app key. Allowing them needs a rule for who may edit an event that another key created.
 4. **Organisations.** An organisation's key is set by its Safe (OSP-14). Whether an organisation grants app keys the same way, or through its Safe, is not decided.
