@@ -328,7 +328,7 @@ Open questions before this can be specified: who may open a scope, whether the c
 | Part | State |
 |---|---|
 | Classes and rules of sections 1 to 3 and 6 | Followed by the reference node and client, as far as the specs they come from are built |
-| Section 7: third parties | The reference client sends usage statistics to PostHog and crash reports to Sentry. Both are named in the node's notice, are off by default and start only after the member agrees. One point does not meet section 7: the statistics service receives the member's account address as its identifier. The reference website loads Vercel Analytics, and the notice describes it only conditionally. |
+| Section 7: third parties | The reference client sends usage statistics to PostHog and crash reports to Sentry. Both are named in the node's notice, are off by default and start only after the member agrees. The statistics service gets a hash of the account address mixed with a random value that stays on the device, not the address (built 2026-12-29, not yet released; released versions still send the address). One point does not meet section 7: the crash report service receives the account address as the user's identifier. The reference website loads Vercel Analytics, and the notice describes it only conditionally. |
 | Section 7: how long logs are kept | Not checked |
 | Section 8: telling a member that payments and public credentials are visible | Not checked in the reference client |
 | Closing an account deletes the node's data about the member, including the binding | Done |
