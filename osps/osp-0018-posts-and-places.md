@@ -45,6 +45,8 @@ A node can serve more than one town or village. A post says which one it is abou
 - A post without a place label belongs to the node's home place.
 - An app SHOULD set the label only when the member chose a place or the app is about one place. It MUST NOT derive it from the member's device location without asking.
 
+A member MAY label a post with any place the node serves, not only the one they live in.
+
 The label is a claim by the author. A client MUST show a post under a place only if the node serves that place, and otherwise MUST NOT show it in any place feed.
 
 A node names its places in the manifest (OSP-0). Proposed fields:
@@ -70,12 +72,11 @@ A valid post is not entitled to be shown. A client applies its own rules, and SH
 
 A client that shows a delegated post MUST name the member as the author and SHOULD show which app wrote it, using the name in the grant. It MUST NOT use a name carried by the post itself, because the member never approved that one.
 
-A client SHOULD NOT send a push notification to a whole community for a delegated post.
+A client MUST NOT send a push notification to a whole community for a delegated post. Notifying one person who is addressed, such as the author of a post that got a reply, is fine.
 
 ## Open points
 
 1. **Nothing sets the label yet.** The reference client stores the place in its own database, and the posts it has published so far carry no place. Under section 2 they all count as the home place, which is correct for Röbel.
-2. **Who may post to which place.** This draft lets any member of a node label a post with any place that node serves. A node may want to limit that to the member's own place.
-3. **Posts for a group only.** The relay is public. A post meant for the members of one organisation cannot be expressed here.
-4. **Organisations as authors.** An organisation cannot give an app a key yet (OSP-16, open point 4).
-5. **Events and listings.** They need a place too. The same label should work, but this spec covers kind 1 only.
+2. **Posts for a group only.** The relay is public. A post meant for the members of one organisation cannot be expressed here.
+3. **Organisations as authors.** An organisation cannot give an app a key yet (OSP-16, open point 4).
+4. **Events and listings.** They need a place too. The same label should work, but this spec covers kind 1 only.
