@@ -175,7 +175,7 @@ When a verified profile exists, a client MUST show it instead of the listing, no
 | Today | Needed |
 |---|---|
 | Listings of restaurants and businesses have the status `seeded` and are not published. | Nothing, this follows section 1. |
-| Automatically created organiser profiles are published as kind 0 before anyone claimed them. | Stop publishing unclaimed organisations and request deletion of those already out. |
+| Organisations nobody has claimed are not published. Until 2026-12-29 their profiles were; the node has requested deletion of all 36. | Nothing, this follows section 1. |
 | The `netizen_org` tag of a kind 0 holds a slug or a UUID, so `verifyOrgEvent` rejects every profile. | Write the OSP-14 `orgId`. |
 | A business has its own derived key (`biz-<id>`), separate from the key of its organisation (`org-<uuid>`). | Once claimed, one profile under the organisation's key. The old profile is deleted. |
 | Opening hours are a JSON object with weekday names, in German for businesses and in English for organisations. | Convert to the string of section 5. |
