@@ -4,7 +4,7 @@
 | **Title** | Posts and Places |
 | **Status** | Draft |
 | **Created** | 2026-12-29 |
-| **Reference implementation** | None yet |
+| **Reference implementation** | [`import-app-posts`](https://github.com/Ortis-Protocol/Roebel-App/tree/main/apps/expo/supabase/functions/import-app-posts) (posts from connected apps in the Ortis feed) |
 
 # OSP-18: Posts and Places
 
@@ -72,11 +72,22 @@ A valid post is not entitled to be shown. A client applies its own rules, and SH
 
 A client that shows a delegated post MUST name the member as the author and SHOULD show which app wrote it, using the name in the grant. It MUST NOT use a name carried by the post itself, because the member never approved that one.
 
+A client that keeps its own copy of a delegated post MUST stop showing it when the post, the grant or the member's account is removed.
+
+A client that publishes which account wrote a post MUST NOT publish the event id next to it if that would link the member's Nostr key to an identifier the member did not publish, such as a wallet address.
+
 A client MUST NOT send a push notification to a whole community for a delegated post. Notifying one person who is addressed, such as the author of a post that got a reply, is fine.
+
+## How the reference client applies this
+
+- It checks the index every two minutes and takes top-level posts from the last 48 hours.
+- Text is cut at 500 characters.
+- Pictures are shown only when an `imeta` tag names a file in the node's own media store, whose address is the hash of the file. Other addresses stay in the text as links. This way a picture cannot change after moderation.
+- A post refused by the posting limits stays refused. It does not appear later.
 
 ## Open points
 
-1. **Nothing sets the label yet.** The reference client stores the place in its own database, and the posts it has published so far carry no place. Under section 2 they all count as the home place, which is correct for Röbel.
+1. **The reference client reads the label but does not write it.** Posts it has published so far carry no place. Under section 2 they all count as the home place, which is correct for Röbel. The list of served places is a client setting until the manifest has the field.
 2. **Posts for a group only.** The relay is public. A post meant for the members of one organisation cannot be expressed here.
 3. **Organisations as authors.** An organisation cannot give an app a key yet (OSP-16, open point 4).
 4. **Events and listings.** They need a place too. The same label should work, but this spec covers kind 1 only.
