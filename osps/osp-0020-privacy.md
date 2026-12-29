@@ -40,6 +40,10 @@ Two rules decide the class:
 
 A spec that defines a new kind of data MUST say which class it is. Where a spec does not say, the data is off the record.
 
+A third rule is about how all of this reaches a member:
+
+3. **Privacy costs the member nothing.** A protection in this spec MUST work without the member doing anything for it: no key to write down, no setting to find, no extra step. A protection that is in the way gets switched off, or the app does not get used, and then it protects nobody. Section 8 says what this means for a client.
+
 ## 2. What belongs where
 
 | Data | Class | Defined in |
@@ -184,9 +188,20 @@ A reader MUST drop a kind `2150` rumor whose `group` tag does not match its cont
 
 **Removing a member.** A key cannot be taken back. The group makes a new key and hands it to everyone who stays, with `previous` naming the old one. From then on members post to the new key. The member who left can still read everything written before, and nothing after. A member who joins later reads what was written since they joined, unless the group also hands them older keys.
 
-**The relay.** A group's key is not on the member list, so the node keeps a list of group inboxes (section 4.3, rule 2). In this version the operator maintains that list. An organisation's roster is off the record (OSP-17), so only the node and the organisation know whom to hand the key to; the member list of a group never appears on the relay.
+**Announcing the inbox.** A group's key is not on the member list, so the relay has to be told that it may receive sealed events (section 4.3, rule 2). Whoever runs the group publishes an addressable event of kind `32150`, signed by their own key or the organisation's:
 
-**What outsiders learn.** That a group inbox exists, how many sealed events it receives and when they arrive. Not who posts, not who reads, not how many members there are. A node SHOULD NOT publish which organisation a group inbox belongs to unless the organisation wants that.
+| Tag | Value |
+|---|---|
+| `["d", <group public key>]` | Required. One announcement per group key. |
+| `["status", "open" \| "closed"]` | Required. |
+
+`content` is empty. The node lists a group inbox while the newest announcement for it is valid and `open` and the key that signed it is on the member list. When a group changes its key, the old inbox is announced again as `closed`. A node MAY limit how many open inboxes one key may hold; the reference node allows 20 and, above that, counts the newest.
+
+The node works out the list at intervals, as it does for the member list, so a new inbox can take a few minutes to work. A client does all of this for the member: opening a members' area is one action, and the announcement, the key and its hand-out follow from it.
+
+An organisation's roster is off the record (OSP-17), so only the node and the organisation know whom to hand the key to; the member list of a group never appears on the relay.
+
+**What outsiders learn.** That a key runs a group, how many sealed events the group receives and when they arrive. Not who posts, not who reads, not how many members there are. That an organisation has a members' area is public by this design; who is in it is not.
 
 ### 4.5 Limits of sealed events
 
@@ -206,7 +221,7 @@ A reader MUST drop a kind `2150` rumor whose `group` tag does not match its cont
 
 - A node MUST honour all three on its own servers. A node that mirrors a peer's events (OSP-9) MUST also honour a deletion or a request to vanish that reaches it through that link.
 - A node MUST NOT promise more. Copies that other relays, other apps or other people made are beyond its reach, and a client MUST say so where a member deletes something.
-- A node SHOULD delete the gift wraps addressed to a key that asked to vanish.
+- A node MUST also delete the gift wraps addressed to a key that asked to vanish, up to the time of the request. They are signed by one-time keys, so deleting by author does not reach them.
 - A reader of a sealed event keeps the plaintext it decrypted. Deleting the gift wrap removes the ciphertext from the relay and nothing from the readers.
 - Nothing on the chain can be deleted (section 6).
 
@@ -262,6 +277,16 @@ A member who does not want the node to see their network address can reach the r
 
 ## 8. What a client owes its user
 
+**No extra work (rule 3 of section 1).**
+
+- A client MUST NOT make a member handle a key, a recovery phrase or an address in order to be protected. Keys are derived, stored and handed over by the software.
+- Where a private way and a public way give the member the same result, the client MUST use the private one and MUST NOT ask.
+- A client asks only for a real decision: making something public that was not, or giving an app permission. Everything else in this spec happens without a prompt.
+- Sealing, opening, receiving a group's key and moving to a group's new key MUST happen in the background. A member sees "only members can read this", not how.
+- A client MUST NOT make a member wait for a protection: a sealed event is sent as fast as a public one.
+
+**Honesty.**
+
 - **Say what is public before it is.** The first time a member publishes, and whenever a field becomes public that was not before, the client MUST show what will be visible to anyone. OSP-19, section 5 applies this to business profiles: every field is confirmed one by one.
 - **Private by default.** A choice that makes something public MUST be made by the member and MUST NOT be pre-selected. This covers a public credential, a public profile field, and a public sponsor entry.
 - **Never the secret key.** A client MUST NOT ask a member for their secret key, and MUST NOT send it to any server (OSP-4, section 3.1). An app that writes for a member asks for an app key (OSP-16).
@@ -303,23 +328,25 @@ Open questions before this can be specified: who may open a scope, whether the c
 | Part | State |
 |---|---|
 | Classes and rules of sections 1 to 3 and 6 | Followed by the reference node and client, as far as the specs they come from are built |
-| Section 7: logs and third parties | Not checked. The reference client sends usage statistics to PostHog and crash reports to Sentry, and the reference website uses Vercel Analytics. Whether the node's notice names all three, and how long logs are kept, was not verified for this spec. |
+| Section 7: third parties | The reference client sends usage statistics to PostHog and crash reports to Sentry. Both are named in the node's notice, are off by default and start only after the member agrees. One point does not meet section 7: the statistics service receives the member's account address as its identifier. The reference website loads Vercel Analytics, and the notice describes it only conditionally. |
+| Section 7: how long logs are kept | Not checked |
 | Section 8: telling a member that payments and public credentials are visible | Not checked in the reference client |
 | Closing an account deletes the node's data about the member, including the binding | Done |
 | Binding kept off the relay; persons referenced without a key in lists | Done (OSP-4, OSP-15) |
-| Deletion and request to vanish on relay and index | Done. Deleting gift wraps addressed to a vanished key: not built. |
+| Deletion and request to vanish on relay and index | Done. Deleting gift wraps addressed to a vanished key: written and tested, not yet running on the reference node. |
 | Check before publishing | Done in the library (`findLeaks`). The reference client does not call it yet. |
-| Sealed events and group keys | Done in the library (`sealFor`, `openSealed`, `createGroupKey`, `shareGroupKey`, `readGroupKey`), with tests. No client uses them yet. |
+| Sealed events and group keys | Done in the library (`sealFor`, `openSealed`, `createGroupKey`, `shareGroupKey`, `readGroupKey`, `buildGroupInboxEvent`), with tests. No client uses them yet. |
 | Relay rule for sealed events | Written and tested in the policy. Not yet running on the reference node. |
 | Index and federation refuse restricted kinds | Done in the manifest schema |
-| Group inboxes | A list the operator edits by hand. No organisation has a members' area. |
+| Group inboxes | Announced with kind 32150 and listed by the node automatically. Written and tested, not yet running on the reference node. No organisation has a members' area. |
+| Section 8, "no extra work" | Holds for what is built: keys are derived, votes are encrypted and lists are sealed without a prompt. Untested for sealed events and groups, which no client uses yet. |
 | Authentication for reading sealed events | Not built |
 | Section 9 | Not built |
 
 ## Limitations and open points
 
 1. **One name everywhere.** A member's Nostr key links everything they publish, across apps and communities. Section 9 is the only way around it and is not built.
-2. **Group inboxes are listed by hand.** A group should be able to register its inbox with an event signed by a key that may speak for it, so that no operator is needed. Not specified.
+2. **That a group exists is public.** The announcement of a group inbox names the key that runs it. A group whose existence must stay hidden cannot use this format.
 3. **Groups have no forward secrecy and no automatic key change.** A group that needs either should use a messaging protocol built for it, such as MLS.
 4. **The roster and the group can drift apart.** Removing someone from an organisation (OSP-17) does not change the group key by itself. Whoever runs the group has to do it.
 5. **Reading sealed events is open.** How many a key receives, and when, is visible until the relay asks readers to sign in.
