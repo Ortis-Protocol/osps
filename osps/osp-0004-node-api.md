@@ -82,7 +82,7 @@ npub=<npub of the Nostr key>
 - The **Nostr half** is an event of kind `30078` (NIP-78) signed by the Nostr key. Its `content` is the statement. Its tags are `["d", "netizen:binding:v1"]` and `["netizen_account", "<account address, lowercase>"]`.
 - The **account half** is the account's signature over the statement, valid under ERC-1271. A signature wrapped as in ERC-6492, for an account not yet deployed, is accepted.
 
-The client sends both halves to the node's binding endpoint as one `POST` with a JSON body:
+The client sends both halves to the node's binding endpoint as one `POST` with a JSON body. A node that takes sign-ups from any client names the endpoint in the manifest, in `services.signup.url`. Without that field, the node takes no sign-ups from clients it does not know.
 
 | Field | Value |
 |---|---|
@@ -90,18 +90,24 @@ The client sends both halves to the node's binding endpoint as one `POST` with a
 | `pubkey_hex` | The Nostr public key, 64 lowercase hex characters |
 | `eth_signature` | The account half |
 | `binding_event` | The Nostr half, as a complete event |
+| `existing_only` | Optional. `true` asks only whether this account is already bound and never adds it, so signing in with a mistyped recovery phrase does not create an account |
 
-The node checks the event's id and signature, checks that the statement in the event names the key that signed it, and checks the account signature on-chain. On success it answers `200` with `{"status":"registered","npub":"…","pubkey_hex":"…"}`.
+The node checks the event's id and signature, checks that the statement in the event names the key that signed it, and checks the account signature on-chain. On success it answers `200` with `{"status":"registered","npub":"…","pubkey_hex":"…"}`. The status is `exists` when the same binding was already there.
 
 | Status | Meaning |
 |---|---|
-| `400` | A field is missing or malformed, or one half does not verify. The body is `{"error":"<reason>"}`. |
-| `409` | The Nostr key is already bound to another account. |
+| `400` | A field is missing or malformed, or one half does not verify. The body is `{"error":"<reason>"}`. The reason `stale` means the event's `created_at` is too far from the node's clock. |
+| `403` | The binding was revoked. |
+| `404` | `existing_only` was set and the account is not bound. |
+| `409` | The Nostr key is already bound to another account, or the account to another key. |
+| `429` | A limit was reached. |
 | `503` | The chain could not be reached. The client SHOULD retry. |
 
-Registering again replaces the earlier binding for the same account. Membership is not checked at registration; the relay checks it on every write (section 5.1).
+The endpoint at `services.signup.url` MUST NOT replace an existing binding: an old signature that is still valid could otherwise take over a member's write access. It MUST refuse a binding event that is too old; the reference node allows 600 seconds. Membership is not checked at registration; the relay checks it on every write (section 5.1).
 
-The manifest does not name the binding endpoint yet; see Open points.
+Accounts cost nothing to make, so an open endpoint SHOULD limit new accounts per connection and per day. The manifest MAY state the limits as `services.signup.perConnection` and `services.signup.perDay`. The node SHOULD also give members who are not citizens a lower rate limit (section 5.1).
+
+**Leaving.** The holder of the key can have the binding removed. The client publishes a request to vanish (NIP-62, kind `62`) that names the node's relay, then sends the same event as `{"vanish_event": …}` to `<services.signup.url>/forget`. The node answers `200` with `{"status":"forgotten"}`. A revoked binding is kept and the answer is `403`; otherwise the same account could register again.
 
 ### 3.3 Signing in
 
@@ -245,6 +251,7 @@ The reference policy uses these values. A node may choose others, and a client M
 | Kinds reserved for the node's own keys | 2100, 32100–32108, 32110, 32111 |
 | Largest event | 65 536 bytes |
 | Rate limit per author | 20 at once, refilled at 120 per hour |
+| Rate limit per author who is not a citizen, on a node with open sign-up | 10 at once, refilled at 30 per hour |
 
 ### 5.2 Transactions
 
@@ -321,7 +328,7 @@ Anything a community wants other clients to see has to be on the relay or on the
 
 ## Open points
 
-1. **The binding endpoint has no manifest field.** Section 3.2 fixes the request and the response, but a client cannot yet find the URL in the manifest. In the reference deployment it is a function of the application database.
+1. **Open sign-up is implemented but no node runs it yet.** The reference deployment's own app still registers through a function of the application database, which is not in the manifest and does replace an earlier binding.
 2. **Clients are registered by the operator.** The identity provider has no registration for third-party clients and no consent screen; every registered client is treated as the node's own. A third-party client can read everything and can write events with a key the member gives it, but it cannot offer sign-in until the operator adds it.
 3. **Delegated keys are described elsewhere.** Section 5.1 covers events signed by the member's own key. A member can also give an app a limited key of its own; the extra rules for the relay and the index are in OSP-16.
 4. **The free index has no cursor** and no version in its path.
