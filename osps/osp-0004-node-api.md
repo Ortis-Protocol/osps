@@ -328,7 +328,7 @@ Anything a community wants other clients to see has to be on the relay or on the
 
 ## Open points
 
-1. **Open sign-up is implemented but no node runs it yet.** The reference deployment's own app still registers through a function of the application database, which is not in the manifest and does replace an earlier binding.
+1. **Two ways to register.** Open sign-up runs on the Röbel node since 2026-12-30. The reference deployment's own app still registers through a function of the application database, which is not in the manifest and does replace an earlier binding.
 2. **Clients are registered by the operator.** The identity provider has no registration for third-party clients and no consent screen; every registered client is treated as the node's own. A third-party client can read everything and can write events with a key the member gives it, but it cannot offer sign-in until the operator adds it.
 3. **Delegated keys are described elsewhere.** Section 5.1 covers events signed by the member's own key. A member can also give an app a limited key of its own; the extra rules for the relay and the index are in OSP-16.
 4. **The free index has no cursor** and no version in its path.
